@@ -49,7 +49,12 @@ from homeassistant.helpers.reload import async_setup_reload_service
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
-from . import DOMAIN, PLATFORMS, async_has_pilot_wire, async_migrate_to_pilot_wire
+from . import (
+    DOMAIN,
+    PLATFORMS,
+    async_can_move_to_pilot_wire,
+    async_migrate_to_pilot_wire,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,7 +109,7 @@ async def async_setup_platform(
     discovery_info: DiscoveryInfoType | None = None,
 ) -> None:
     """Set up the generic thermostat platform."""
-    if await async_has_pilot_wire(hass):
+    if await async_can_move_to_pilot_wire(hass):
         await async_migrate_to_pilot_wire(
             hass,
             config,

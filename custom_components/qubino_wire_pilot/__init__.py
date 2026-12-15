@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from typing import Any
 
+from awesomeversion import AwesomeVersion
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
@@ -36,12 +37,14 @@ PLATFORMS = [Platform.CLIMATE]
 CONFIG_SCHEMA = cv.platform_only_config_schema(DOMAIN)
 
 PILOT_WIRE_DOMAIN = "pilot_wire"
+PILOT_WIRE_MIN_VERSION = "3.1.0"
 PILOT_WIRE_URL = "https://github.com/piitaya/ha-pilot-wire"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Move the thermostats to Pilot Wire when it is installed."""
-    if not await async_has_pilot_wire(hass):
+    """Move the thermostats to Pilot Wire when it can take them over."""
+    version = await async_get_pilot_wire_version(hass)
+    if version is None:
         ir.async_create_issue(
             hass,
             DOMAIN,
@@ -50,6 +53,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             learn_more_url=PILOT_WIRE_URL,
             severity=ir.IssueSeverity.WARNING,
             translation_key="install_pilot_wire",
+        )
+        return True
+    if version < PILOT_WIRE_MIN_VERSION:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            "update_pilot_wire",
+            is_fixable=False,
+            learn_more_url=PILOT_WIRE_URL,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="update_pilot_wire",
+            translation_placeholders={"version": PILOT_WIRE_MIN_VERSION},
         )
         return True
 
@@ -74,13 +89,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_has_pilot_wire(hass: HomeAssistant) -> bool:
-    """Return whether the Pilot Wire integration is installed."""
+async def async_get_pilot_wire_version(hass: HomeAssistant) -> AwesomeVersion | None:
+    """Return the installed version of Pilot Wire, if it is installed."""
     try:
-        await async_get_integration(hass, PILOT_WIRE_DOMAIN)
+        integration = await async_get_integration(hass, PILOT_WIRE_DOMAIN)
     except IntegrationNotFound:
-        return False
-    return True
+        return None
+    return integration.version
+
+
+async def async_can_move_to_pilot_wire(hass: HomeAssistant) -> bool:
+    """Return whether Pilot Wire is installed and can take over thermostats."""
+    version = await async_get_pilot_wire_version(hass)
+    return version is not None and version >= PILOT_WIRE_MIN_VERSION
 
 
 async def async_migrate_to_pilot_wire(

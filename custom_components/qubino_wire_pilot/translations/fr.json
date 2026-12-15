@@ -58,7 +58,11 @@
   "issues": {
     "install_pilot_wire": {
       "title": "Qubino fil pilote est remplacé par Pilot Wire",
-      "description": "Qubino fil pilote n'est plus maintenu. Ses fonctionnalités font maintenant partie de Pilot Wire, qui ajoute aussi un capteur de puissance pour savoir quand le radiateur chauffe vraiment.\n\nInstallez Pilot Wire depuis la Marketplace et redémarrez Home Assistant. Vos thermostats seront déplacés automatiquement vers Pilot Wire, en gardant leur entity ID."
+      "description": "Qubino fil pilote n'est plus maintenu. Ses fonctionnalités font maintenant partie de Pilot Wire, qui permet aussi de renseigner un capteur de puissance pour savoir quand le radiateur chauffe vraiment.\n\nInstallez Pilot Wire depuis la Marketplace et redémarrez Home Assistant. Vos thermostats seront déplacés automatiquement vers Pilot Wire, en gardant leur entity ID."
+    },
+    "update_pilot_wire": {
+      "title": "Mettez à jour Pilot Wire pour déplacer vos thermostats Qubino fil pilote",
+      "description": "Qubino fil pilote est remplacé par Pilot Wire, mais la version de Pilot Wire installée est trop ancienne pour reprendre vos thermostats.\n\nMettez à jour Pilot Wire en version {version} ou plus récente depuis la Marketplace et redémarrez Home Assistant. Vos thermostats seront déplacés automatiquement vers Pilot Wire, en gardant leur entity ID."
     },
     "migrated_to_pilot_wire": {
       "title": "Les thermostats Qubino fil pilote ont été déplacés vers Pilot Wire",
